@@ -678,7 +678,7 @@ fn WriteMaterialVolume default_write_volume() @private
 *>
 fn void GltfBuilder.set_material_emissive_strength(&self, uint material, float strength, bool force_emit = false)
 {
-	WriteMaterial* target = self.materials.get_ref(material);
+	WriteMaterial* target = self.materials.get_ref((sz)material);
 	target.emissive_strength = strength;
 	target.force_emit_emissive_strength = force_emit;
 }
@@ -696,7 +696,7 @@ fn void GltfBuilder.set_material_emissive_strength(&self, uint material, float s
 *>
 fn void GltfBuilder.set_material_ior(&self, uint material, float ior)
 {
-	WriteMaterial* target = self.materials.get_ref(material);
+	WriteMaterial* target = self.materials.get_ref((sz)material);
 	target.has_ior = true;
 	target.ior = ior;
 }
@@ -715,7 +715,7 @@ fn void GltfBuilder.set_material_ior(&self, uint material, float ior)
 *>
 fn void GltfBuilder.set_material_unlit(&self, uint material, bool unlit = true)
 {
-	self.materials.get_ref(material).unlit = unlit;
+	self.materials.get_ref((sz)material).unlit = unlit;
 }
 
 <*
@@ -740,7 +740,7 @@ fn void GltfBuilder.set_material_sheen(
 	WriteTextureRef roughness_texture = NO_TEXTURE_REF
 )
 {
-	WriteMaterial* target = self.materials.get_ref(material);
+	WriteMaterial* target = self.materials.get_ref((sz)material);
 	target.sheen.enabled = true;
 	// Write color_factor before color_texture to avoid 4th-lane Vec3 spill.
 	target.sheen.color_factor = color_factor;
@@ -776,7 +776,7 @@ fn void GltfBuilder.set_material_clearcoat(
 	float normal_scale = 1.0
 )
 {
-	WriteMaterial* target = self.materials.get_ref(material);
+	WriteMaterial* target = self.materials.get_ref((sz)material);
 	target.clearcoat = {
 		.enabled = true,
 		.factor = factor,
@@ -808,7 +808,7 @@ fn void GltfBuilder.set_material_anisotropy(
 	WriteTextureRef texture = NO_TEXTURE_REF
 )
 {
-	WriteMaterial* target = self.materials.get_ref(material);
+	WriteMaterial* target = self.materials.get_ref((sz)material);
 	target.anisotropy = {
 		.enabled = true,
 		.strength = strength,
@@ -839,7 +839,7 @@ fn void GltfBuilder.set_material_specular(
 	WriteTextureRef color_texture = NO_TEXTURE_REF
 )
 {
-	WriteMaterial* target = self.materials.get_ref(material);
+	WriteMaterial* target = self.materials.get_ref((sz)material);
 	target.specular.enabled = true;
 	// Write color_factor before color_texture to avoid 4th-lane Vec3 spill.
 	target.specular.color_factor = color_factor;
@@ -866,7 +866,7 @@ fn void GltfBuilder.set_material_transmission(
 	WriteTextureRef texture = NO_TEXTURE_REF
 )
 {
-	WriteMaterial* target = self.materials.get_ref(material);
+	WriteMaterial* target = self.materials.get_ref((sz)material);
 	target.transmission = {
 		.enabled = true,
 		.factor = factor,
@@ -896,7 +896,7 @@ fn void GltfBuilder.set_material_volume(
 	Vec3 attenuation_color = { 1, 1, 1 }
 )
 {
-	WriteMaterial* target = self.materials.get_ref(material);
+	WriteMaterial* target = self.materials.get_ref((sz)material);
 	target.volume.enabled = true;
 	// Write attenuation_color before thickness_texture to avoid 4th-lane Vec3 spill.
 	target.volume.attenuation_color = attenuation_color;
@@ -918,7 +918,7 @@ fn void GltfBuilder.set_material_volume(
 *>
 fn void GltfBuilder.set_material_dispersion(&self, uint material, float dispersion)
 {
-	self.materials.get_ref(material).dispersion = dispersion;
+	self.materials.get_ref((sz)material).dispersion = dispersion;
 }
 
 // ---------------------------------------------------------------------------

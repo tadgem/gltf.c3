@@ -405,6 +405,7 @@ struct SkinnedMesh
  @return? WEIGHT_SIZE_MISMATCH : `weights is not positions.len * bones.len long.`
  @return? TOO_MANY_INFLUENCES : `More than 16 influences requested.`
  @return? WRITE_FAILED : `The file could not be opened, written or flushed.`
+ @return? NOTHING_TO_WRITE : `Nothing to write to file`
 *>
 fn void? write_skinned_glb(String path, SkinnedMesh mesh, Allocator allocator = mem)
 {

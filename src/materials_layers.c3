@@ -478,7 +478,7 @@ fn uint GltfBuilder.add_material_layers(
 	WriteTextureRef height = NO_TEXTURE_REF, LayerBump bump = DEFAULT_LAYER_BUMP
 )
 {
-	WriteMaterial* target = self.materials.get_ref(material);
+	WriteMaterial* target = self.materials.get_ref((sz)material);
 	if (target.layers >= 0)
 	{
 		WriteMaterialLayers* existing = self.material_layers.get_ref((uint)target.layers);
@@ -509,7 +509,7 @@ fn void GltfBuilder.add_layer(&self, uint stack, WriteMaterialLayer layer)
 	WriteMaterialLayer copy = layer;
 	copy.name = layer.name.copy(self.allocator);
 	copy.mask.attribute = layer.mask.attribute.copy(self.allocator);
-	self.material_layers.get_ref(stack).layers.push(copy);
+	self.material_layers.get_ref((sz)stack).layers.push(copy);
 }
 
 fn void free_write_layer(Allocator allocator, WriteMaterialLayer layer) @private

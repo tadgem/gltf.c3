@@ -49,7 +49,7 @@ fn uint? Gltf.find_animation_index(Gltf* self, String name)
 
 fn List{uint} Gltf.find_skin_animations(Gltf self, uint skin_index, Allocator allocator = mem)
 {
-	gltf::Skin skin = self.skins[skin_index];
+	gltf::Skin skin = self.skins[(sz)skin_index];
 
 	List{uint} results;
 	results.init(allocator);
@@ -57,11 +57,11 @@ fn List{uint} Gltf.find_skin_animations(Gltf self, uint skin_index, Allocator al
 	{
 		foreach (joint_index : skin.joints)
 		{
-			gltf::Node joint_node = self.nodes[joint_index];
+			gltf::Node joint_node = self.nodes[(sz)joint_index];
 
 			foreach (channel : animation.channels)
 			{
-				uint node_index = channel.target.node;
+				sz node_index = (sz)channel.target.node;
 				Node channel_node = self.nodes[node_index];
 
 				if (channel_node.name == joint_node.name)
@@ -81,14 +81,14 @@ macro bool Animation.equals(self, Animation b) @operator(==) => self.name == b.n
 fn sz Gltf.get_offset(&self, ulong attribute)
 {
 	Accessor accessor = self.accessors[(sz)attribute];
-	BufferView bufferView = self.bufferViews[accessor.view];
+	BufferView bufferView = self.bufferViews[(sz)accessor.view];
 	return accessor.offset + bufferView.offset;
 }
 
 fn BufferView Gltf.get_view(&self, ulong attribute)
 {
 	Accessor accessor = self.accessors[(sz)attribute];
-	BufferView bufferView = self.bufferViews[accessor.view];
+	BufferView bufferView = self.bufferViews[(sz)accessor.view];
 	return bufferView;
 }
 
@@ -425,7 +425,7 @@ fn VertexLayout Gltf.primitive_layout(&self, Primitive primitive)
 		if (name != "indices" && layout.attribute_count < 16)
 		{
 			Accessor acc = self.accessors[accessor_index];
-			BufferView view = self.bufferViews[acc.view];
+			BufferView view = self.bufferViews[(sz)acc.view];
 
 			layout.attributes[layout.attribute_count] = {
 				.name = name,
@@ -626,11 +626,11 @@ fn void Gltf.apply_pointer_value(Gltf* self, PointerTarget target, Vec4 value)
 	switch (target.category)
 	{
 		case NODE:
-			if (target.index >= self.nodes.len())
+			if (target.index >= (uint) self.nodes.len())
 			{
 				return;
 			}
-			Node* node = self.nodes.get_ref(target.index);
+			Node* node = self.nodes.get_ref((sz)target.index);
 			switch (target.property)
 			{
 				case "translation": node.translation = value.xyz;
@@ -664,16 +664,16 @@ fn void Gltf.apply_pointer_value(Gltf* self, PointerTarget target, Vec4 value)
 						uint? idx = target.property[8..].to_uint();
 						if (try idx && (sz)idx < node.weights.len())
 						{
-							node.weights[idx] = value[0];
+							node.weights[(sz)idx] = value[0];
 						}
 					}
 			}
 		case MATERIAL:
-			if (target.index >= self.materials.len())
+			if (target.index >= (uint)self.materials.len())
 			{
 				return;
 			}
-			Material* mat = self.materials.get_ref(target.index);
+			Material* mat = self.materials.get_ref((sz)target.index);
 			switch (target.property)
 			{
 				case "pbrMetallicRoughness/baseColorFactor": mat.baseColorFactor = value;
@@ -685,11 +685,11 @@ fn void Gltf.apply_pointer_value(Gltf* self, PointerTarget target, Vec4 value)
 				default: { }
 			}
 		case CAMERA:
-			if (target.index >= self.cameras.len())
+			if (target.index >= (uint)self.cameras.len())
 			{
 				return;
 			}
-			Camera* cam = &self.cameras[target.index];
+			Camera* cam = &self.cameras[(sz)target.index];
 			switch (target.property)
 			{
 				case "perspective/yfov": cam.perspective.yfov = value[0];
@@ -703,11 +703,11 @@ fn void Gltf.apply_pointer_value(Gltf* self, PointerTarget target, Vec4 value)
 				default: { }
 			}
 		case LIGHT:
-			if (target.index >= self.lights.len())
+			if (target.index >= (uint)self.lights.len())
 			{
 				return;
 			}
-			Light* light = &self.lights[target.index];
+			Light* light = &self.lights[(sz)target.index];
 			switch (target.property)
 			{
 				case "color": light.color = { value[0], value[1], value[2] };
@@ -726,9 +726,9 @@ fn void Gltf.apply_pointer_value(Gltf* self, PointerTarget target, Vec4 value)
 
 fn void Gltf.apply_texture_transform(Gltf* self, PointerTarget target, Vec4 value)
 {
-	if (target.index >= self.materials.len()) return;
+	if (target.index >= (uint) self.materials.len()) return;
 
-	Material* mat = self.materials.get_ref(target.index);
+	Material* mat = self.materials.get_ref((sz)target.index);
 	String prop = target.property;
 
 	switch (prop)

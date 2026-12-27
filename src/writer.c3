@@ -866,7 +866,7 @@ fn uint GltfBuilder.add_positions(&self, Vec3[] data)
 {
 	uint index = self.add_vec3(data);
 
-	WriteAccessor* accessor = self.accessors.get_ref(index);
+	WriteAccessor* accessor = self.accessors.get_ref((sz)index);
 	accessor.has_bounds = true;
 	if (data.len == 0) return index;
 
@@ -1012,7 +1012,7 @@ fn uint add_bounded_vec_keys(GltfBuilder* builder, VecType[] data, AccessorType 
 	}
 	uint index = builder.add_accessor(builder.end_view(offset), FLOAT, acc_type, (uint)data.len);
 
-	WriteAccessor* accessor = builder.accessors.get_ref(index);
+	WriteAccessor* accessor = builder.accessors.get_ref((sz)index);
 	accessor.has_bounds = true;
 	if (data.len == 0) return index;
 
@@ -1058,7 +1058,7 @@ fn uint GltfBuilder.add_scalars(&self, float[] data)
 	foreach (value : data) self.append_f32(value);
 	uint index = self.add_accessor(self.end_view(offset), FLOAT, SCALAR, (uint)data.len);
 
-	WriteAccessor* accessor = self.accessors.get_ref(index);
+	WriteAccessor* accessor = self.accessors.get_ref((sz)index);
 	accessor.has_bounds = true;
 	if (data.len == 0) return index;
 
@@ -1192,7 +1192,7 @@ fn uint GltfBuilder.add_primitive(&self, uint mesh, WriteAttribute[] attributes,
 		primitive.attributes.push({ .name = attribute.name.copy(self.allocator), .accessor = attribute.accessor });
 	}
 
-	WriteMesh* target = self.meshes.get_ref(mesh);
+	WriteMesh* target = self.meshes.get_ref((sz)mesh);
 	target.primitives.push(primitive);
 	return (uint)target.primitives.len() - 1;
 }
@@ -1234,7 +1234,7 @@ fn uint GltfBuilder.add_morph_target(&self, uint mesh, uint primitive, WriteAttr
 		target.attributes.push({ .name = attribute.name.copy(self.allocator), .accessor = attribute.accessor });
 	}
 
-	WritePrimitive* into = self.meshes.get_ref(mesh).primitives.get_ref(primitive);
+	WritePrimitive* into = self.meshes.get_ref((sz)mesh).primitives.get_ref((sz)primitive);
 	into.targets.push(target);
 	return (uint)into.targets.len() - 1;
 }
@@ -1253,7 +1253,7 @@ fn uint GltfBuilder.add_morph_target(&self, uint mesh, uint primitive, WriteAttr
 *>
 fn void GltfBuilder.set_mesh_weights(&self, uint mesh, float[] weights)
 {
-	WriteMesh* target = self.meshes.get_ref(mesh);
+	WriteMesh* target = self.meshes.get_ref((sz)mesh);
 	target.weights.clear();
 	foreach (weight : weights) target.weights.push(weight);
 }
@@ -1275,7 +1275,7 @@ fn void GltfBuilder.set_mesh_weights(&self, uint mesh, float[] weights)
 *>
 fn void GltfBuilder.set_node_weights(&self, uint node, float[] weights)
 {
-	WriteNode* target = self.nodes.get_ref(node);
+	WriteNode* target = self.nodes.get_ref((sz)node);
 	target.weights.clear();
 	foreach (weight : weights) target.weights.push(weight);
 }
@@ -1293,7 +1293,7 @@ fn void GltfBuilder.set_node_weights(&self, uint node, float[] weights)
 *>
 fn void GltfBuilder.set_mesh_name(&self, uint mesh, String name)
 {
-	WriteMesh* target = self.meshes.get_ref(mesh);
+	WriteMesh* target = self.meshes.get_ref((sz)mesh);
 	target.name.free(self.allocator);
 	target.name = name.copy(self.allocator);
 }
@@ -1319,7 +1319,7 @@ fn void GltfBuilder.set_mesh_name(&self, uint mesh, String name)
 *>
 fn void GltfBuilder.set_geometry_name(&self, uint mesh, String name)
 {
-	WriteMesh* target = self.meshes.get_ref(mesh);
+	WriteMesh* target = self.meshes.get_ref((sz)mesh);
 	if (target.geometry_name.len > 0) target.geometry_name.free(self.allocator);
 	target.geometry_name = name.len > 0 ? name.copy(self.allocator) : (String){};
 }
@@ -1340,7 +1340,7 @@ fn void GltfBuilder.set_geometry_name(&self, uint mesh, String name)
 *>
 fn void GltfBuilder.set_target_names(&self, uint mesh, String[] names)
 {
-	WriteMesh* target = self.meshes.get_ref(mesh);
+	WriteMesh* target = self.meshes.get_ref((sz)mesh);
 	foreach (name : target.target_names) name.free(self.allocator);
 	target.target_names.clear();
 	foreach (name : names) target.target_names.push(name.copy(self.allocator));
@@ -1385,7 +1385,7 @@ fn uint GltfBuilder.add_node(&self, String name, int mesh = -1, int skin = -1,
 *>
 fn void GltfBuilder.set_node_extras(&self, uint node, String json)
 {
-	WriteNode* target = self.nodes.get_ref(node);
+	WriteNode* target = self.nodes.get_ref((sz)node);
 	if (target.extras.len > 0) target.extras.free(self.allocator);
 	target.extras = json.len > 0 ? json.copy(self.allocator) : "";
 }
@@ -1422,7 +1422,7 @@ fn uint GltfBuilder.add_file(&self, String uri, String name = "")
 *>
 fn void GltfBuilder.set_node_file(&self, uint node, uint file)
 {
-	self.nodes.get_ref(node).file = (int)file;
+	self.nodes.get_ref((sz)node).file = (int)file;
 }
 
 // --- Materials, textures and images ---
@@ -1598,7 +1598,7 @@ fn void GltfBuilder.set_material_maps(
 	WriteTextureRef metallic_roughness = NO_TEXTURE_REF
 )
 {
-	WriteMaterial* target = self.materials.get_ref(material);
+	WriteMaterial* target = self.materials.get_ref((sz)material);
 	target.metallic_roughness_texture = metallic_roughness;
 	target.normal_texture = normal;
 	target.normal_scale = normal_scale;
@@ -1665,7 +1665,7 @@ fn uint GltfBuilder.add_light(&self, String name, LightType type, Vec3 color = {
 *>
 fn void GltfBuilder.set_node_camera(&self, uint node, uint camera)
 {
-	self.nodes.get_ref(node).camera = (int)camera;
+	self.nodes.get_ref((sz)node).camera = (int)camera;
 }
 
 <*
@@ -1673,7 +1673,7 @@ fn void GltfBuilder.set_node_camera(&self, uint node, uint camera)
 *>
 fn void GltfBuilder.set_node_light(&self, uint node, uint light)
 {
-	self.nodes.get_ref(node).light = (int)light;
+	self.nodes.get_ref((sz)node).light = (int)light;
 }
 
 fn uint GltfBuilder.add_area_light(&self, String name, AreaLightShape shape, float width, float height,
@@ -1687,7 +1687,7 @@ fn uint GltfBuilder.add_area_light(&self, String name, AreaLightShape shape, flo
 
 fn void GltfBuilder.set_node_area_light(&self, uint node, uint light)
 {
-	self.nodes.get_ref(node).area_light = (int)light;
+	self.nodes.get_ref((sz)node).area_light = (int)light;
 }
 
 fn String LightType.gltf_name(self)
@@ -1764,7 +1764,7 @@ fn void GltfBuilder.use_extension(&self, String name, bool required = false)
 // saying a reader which skips this gets a wrong picture rather than a plainer one.
 fn void GltfBuilder.require_extension(&self, String name) => self.use_extension(name, true);
 
-fn void GltfBuilder.add_child(&self, uint parent, uint child) => self.nodes.get_ref(parent).children.push(child);
+fn void GltfBuilder.add_child(&self, uint parent, uint child) => self.nodes.get_ref((sz)parent).children.push(child);
 
 // Nodes not named as anyone's child have to be listed in the scene, or they
 // are not part of the document at all.
@@ -1822,7 +1822,7 @@ fn uint GltfBuilder.add_animation(&self, String name)
 *>
 fn uint GltfBuilder.add_sampler(&self, uint animation, uint input, uint output, Interpolation interpolation = LINEAR)
 {
-	WriteAnimation* target = self.animations.get_ref(animation);
+	WriteAnimation* target = self.animations.get_ref((sz)animation);
 	target.samplers.push({ .input = input, .output = output, .interpolation = interpolation });
 	return (uint)target.samplers.len() - 1;
 }
@@ -1838,7 +1838,7 @@ fn uint GltfBuilder.add_sampler(&self, uint animation, uint input, uint output, 
 *>
 fn void GltfBuilder.add_channel(&self, uint animation, uint sampler, uint node, AnimationProperty path)
 {
-	self.animations.get_ref(animation).channels.push({ .sampler = sampler, .node = node, .path = path });
+	self.animations.get_ref((sz)animation).channels.push({ .sampler = sampler, .node = node, .path = path });
 }
 
 <*
@@ -1852,7 +1852,7 @@ fn void GltfBuilder.add_channel(&self, uint animation, uint sampler, uint node, 
 *>
 fn void GltfBuilder.add_pointer_channel(&self, uint animation, uint sampler, String pointer)
 {
-	self.animations.get_ref(animation).channels.push({
+	self.animations.get_ref((sz)animation).channels.push({
 		.sampler = sampler,
 		.path = AnimationProperty.POINTER,
 		.pointer = pointer.copy(self.allocator),
@@ -1997,7 +1997,7 @@ fn uint GltfBuilder.add_physics_joint_settings(&self, PhysicsJoint joint)
 // until something is attached to it.
 fn WriteNodePhysics* node_physics_ref(GltfBuilder* builder, uint node) @private
 {
-	WriteNode* target = builder.nodes.get_ref(node);
+	WriteNode* target = builder.nodes.get_ref((sz)node);
 	if (target.physics < 0)
 	{
 		WriteNodePhysics fresh;
@@ -2103,7 +2103,7 @@ fn void GltfBuilder.add_node_joint(&self, uint node, uint connected_node, uint j
 *>
 fn void GltfBuilder.add_instancing(&self, uint node, WriteAttribute[] attributes)
 {
-	WriteNode* target = self.nodes.get_ref(node);
+	WriteNode* target = self.nodes.get_ref((sz)node);
 	if (target.instancing < 0)
 	{
 		WriteInstancing fresh;
