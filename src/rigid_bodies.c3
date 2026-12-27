@@ -595,7 +595,7 @@ fn Node* Node.find_rigid_body(&self)
 // Returns true if the node has a collider but no ancestor has motion.
 fn bool Gltf.is_static_collider(&self, uint node_index)
 {
-	Node* node = &self.nodes[node_index];
+	Node* node = &self.nodes[(sz) node_index];
 	if (!node.has_collider()) return false;
 	return node.find_rigid_body() == null;
 }
@@ -615,7 +615,7 @@ struct WorldShape
 // Get a collider's implicit shape transformed to world space.
 fn WorldShape Gltf.collider_world_shape(&self, uint node_index)
 {
-	Node node = self.nodes[node_index];
+	Node node = self.nodes[(sz) node_index];
 	Collider collider = self.colliders[(uint)node.collider];
 	Shape shape = self.shapes[(uint)collider.shape];
 
@@ -657,7 +657,7 @@ fn WorldShape Gltf.collider_world_shape(&self, uint node_index)
 // Get world-space AABB for a collider node.
 fn Aabb Gltf.collider_aabb(&self, uint node_index)
 {
-	Node node = self.nodes[node_index];
+	Node node = self.nodes[(sz) node_index];
 	Collider collider = self.colliders[(uint)node.collider];
 
 	if (collider.is_implicit())

@@ -156,18 +156,18 @@ fn void? GltfStream.load_buffer(&self, uint index)
 		return;
 	}
 
-	Buffer buffer = self.gltf.buffers[index];
+	Buffer buffer = self.gltf.buffers[(sz)index];
 
 	switch (buffer.type)
 	{
 		case ENCODED_BIN:
 			// GLB embedded binary -- mmap or read the binary chunk
-			sz file_offset = self.glb_binary_offset + buffer.source_offset;
+			uint file_offset = (uint) (self.glb_binary_offset + buffer.source_offset);
 			if (self.memory.len > 0)
 			{
-				if (file_offset < 0 || file_offset + buffer.size > self.memory.len) return io::EOF~;
+				if ((sz)file_offset + (sz)buffer.size > self.memory.len) return io::EOF~;
 				slot.ptr = self.memory.ptr + file_offset;
-				slot.len = buffer.size;
+				slot.len = (sz) buffer.size;
 				slot.state = BORROWED;
 				slot.ref_count = 1;
 				return;
@@ -183,11 +183,11 @@ fn void? GltfStream.load_buffer(&self, uint index)
 				// Fallback: read into heap
 				File file = file::open(self.source_path, "rb")!;
 				defer file.close()!!;
-				slot.data = alloc::new_array(self.allocator, char, buffer.size);
+				slot.data = alloc::new_array(self.allocator, char, (sz) buffer.size);
 				file.seek(file_offset, SeekOrigin.FROM_START)!;
 				file.read(slot.data)!;
 				slot.ptr = slot.data.ptr;
-				slot.len = buffer.size;
+				slot.len = (sz) buffer.size;
 				slot.state = HEAP;
 			$endif
 
@@ -204,16 +204,16 @@ fn void? GltfStream.load_buffer(&self, uint index)
 			$else
 				File file = file::open(bin_path, "rb")!;
 				defer file.close()!!;
-				slot.data = alloc::new_array(self.allocator, char, buffer.size);
+				slot.data = alloc::new_array(self.allocator, char, (sz) buffer.size);
 				file.read(slot.data)!;
 				slot.ptr = slot.data.ptr;
-				slot.len = buffer.size;
+				slot.len = (sz) buffer.size;
 				slot.state = HEAP;
 			$endif
 
 		case ENCODED_BASE64:
 			// Decode base64 data from URI
-			slot.data = parse_base64(buffer.uri, buffer.size)!;
+			slot.data = parse_base64(buffer.uri, (sz) buffer.size)!;
 			slot.ptr = slot.data.ptr;
 			slot.len = slot.data.len;
 			slot.state = HEAP;
@@ -310,14 +310,14 @@ fn void GltfStream.force_unload_buffer(&self, uint index)
 
 fn void? GltfStream.load_mesh_buffers(&self, uint mesh_index)
 {
-	Mesh mesh = self.gltf.meshes[mesh_index];
+	Mesh mesh = self.gltf.meshes[(sz) mesh_index];
 
 	foreach (primitive : mesh.primitives)
 	{
 		primitive.attributes.@each(; String attr_name, sz accessor_index)
 		{
 			Accessor accessor = self.gltf.accessors[accessor_index];
-			BufferView view   = self.gltf.bufferViews[accessor.view];
+			BufferView view   = self.gltf.bufferViews[(sz) accessor.view];
 			self.load_buffer(view.buffer)!;
 		};
 	}
@@ -325,27 +325,27 @@ fn void? GltfStream.load_mesh_buffers(&self, uint mesh_index)
 
 fn void? GltfStream.load_animation_buffers(&self, uint anim_index)
 {
-	Animation animation = self.gltf.animations[anim_index];
+	Animation animation = self.gltf.animations[(sz) anim_index];
 
 	foreach (sampler : animation.samplers)
 	{
 		// Input accessor (time)
-		Accessor input        = self.gltf.accessors[sampler.input];
-		BufferView input_view = self.gltf.bufferViews[input.view];
+		Accessor input        = self.gltf.accessors[(sz) sampler.input];
+		BufferView input_view = self.gltf.bufferViews[(sz) input.view];
 		self.load_buffer(input_view.buffer)!;
 
 		// Output accessor (values)
-		Accessor output        = self.gltf.accessors[sampler.output];
-		BufferView output_view = self.gltf.bufferViews[output.view];
+		Accessor output        = self.gltf.accessors[(sz) sampler.output];
+		BufferView output_view = self.gltf.bufferViews[(sz) output.view];
 		self.load_buffer(output_view.buffer)!;
 	}
 }
 
 fn void? GltfStream.load_skin_buffers(&self, uint skin_index)
 {
-	Skin skin         = self.gltf.skins[skin_index];
-	Accessor accessor = self.gltf.accessors[skin.inverseBindAccessor];
-	BufferView view   = self.gltf.bufferViews[accessor.view];
+	Skin skin         = self.gltf.skins[(sz) skin_index];
+	Accessor accessor = self.gltf.accessors[(sz) skin.inverseBindAccessor];
+	BufferView view   = self.gltf.bufferViews[(sz) accessor.view];
 	self.load_buffer(view.buffer)!;
 }
 
@@ -361,7 +361,7 @@ fn void? GltfStream.load_image(&self, uint index)
 		return;
 	}
 
-	Image image = self.gltf.images[index];
+	Image image = self.gltf.images[(sz) index];
 
 	switch (image.type)
 	{
@@ -446,7 +446,7 @@ fn void GltfStream.unload_all_images(&self)
 
 fn void? GltfStream.load_material_images(&self, uint mat_index)
 {
-	Material mat = self.gltf.materials[mat_index];
+	Material mat = self.gltf.materials[(sz) mat_index];
 
 	if (mat.baseColorTexture.source >= 0)
 	{
@@ -532,7 +532,7 @@ fn void? GltfStream.load_material_images(&self, uint mat_index)
 
 fn void? GltfStream.load_scene(&self, uint scene_index)
 {
-	Scene scene = self.gltf.scenes[scene_index];
+	Scene scene = self.gltf.scenes[(sz ) scene_index];
 
 	foreach (node_index : scene.nodes)
 	{
@@ -542,7 +542,7 @@ fn void? GltfStream.load_scene(&self, uint scene_index)
 
 fn void? GltfStream.load_node_recursive(&self, uint node_index)
 {
-	Node node = self.gltf.nodes[node_index];
+	Node node = self.gltf.nodes[(sz) node_index];
 
 	// Load mesh buffers
 	if (node.mesh >= 0)
@@ -565,7 +565,7 @@ fn void? GltfStream.load_node_recursive(&self, uint node_index)
 
 fn void GltfStream.unload_scene(&self, uint scene_index)
 {
-	Scene scene = self.gltf.scenes[scene_index];
+	Scene scene = self.gltf.scenes[(sz) scene_index];
 
 	foreach (node_index : scene.nodes)
 	{
@@ -575,7 +575,7 @@ fn void GltfStream.unload_scene(&self, uint scene_index)
 
 fn void GltfStream.unload_node_recursive(&self, uint node_index)
 {
-	Node node = self.gltf.nodes[node_index];
+	Node node = self.gltf.nodes[(sz) node_index];
 
 	if (node.mesh >= 0)
 	{
@@ -585,7 +585,7 @@ fn void GltfStream.unload_node_recursive(&self, uint node_index)
 			primitive.attributes.@each(; String attr_name, sz accessor_index)
 			{
 				Accessor accessor = self.gltf.accessors[accessor_index];
-				BufferView view   = self.gltf.bufferViews[accessor.view];
+				BufferView view   = self.gltf.bufferViews[(sz)accessor.view];
 				self.unload_buffer(view.buffer);
 			};
 		}
@@ -594,8 +594,8 @@ fn void GltfStream.unload_node_recursive(&self, uint node_index)
 	if (node.skin >= 0)
 	{
 		Skin skin         = self.gltf.skins[(uint)node.skin];
-		Accessor accessor = self.gltf.accessors[skin.inverseBindAccessor];
-		BufferView view   = self.gltf.bufferViews[accessor.view];
+		Accessor accessor = self.gltf.accessors[(sz)skin.inverseBindAccessor];
+		BufferView view   = self.gltf.bufferViews[(sz)accessor.view];
 		self.unload_buffer(view.buffer);
 	}
 
@@ -670,26 +670,26 @@ macro GltfStream.@cast_buffer(&self, #target, sz index, $Type)
 		}
 	$endif
 
-	BufferView bufferView = self.gltf.bufferViews[accessor.view];
-	sz index_offset       = bufferView.byteStride > 0 ? bufferView.byteStride : accessor.stride();
+	BufferView bufferView = self.gltf.bufferViews[(sz)accessor.view];
+	sz index_offset       = bufferView.byteStride > 0 ? (sz)bufferView.byteStride : (sz)accessor.stride();
 	sz start_offset       = accessor.offset + bufferView.offset;
 
-	BufferSlot* slot = &self.buffer_slots[bufferView.buffer];
+	BufferSlot* slot = &self.buffer_slots[(sz)bufferView.buffer];
 	char* data_ptr   = slot.ptr + start_offset + (index * index_offset);
 	return bitcast(*(char[$Type::size]*)data_ptr, $Type);
 }
 
 fn void* GltfStream.get_data_array(&self, Accessor accessor)
 {
-	BufferView bufferView = self.gltf.bufferViews[accessor.view];
-	BufferSlot* slot      = &self.buffer_slots[bufferView.buffer];
+	BufferView bufferView = self.gltf.bufferViews[(sz)accessor.view];
+	BufferSlot* slot      = &self.buffer_slots[(sz)bufferView.buffer];
 	sz start_offset       = accessor.offset + bufferView.offset;
 	return slot.ptr[start_offset..(start_offset + bufferView.byteLength)];
 }
 
 fn char* GltfStream.get_data(&self, BufferView view)
 {
-	BufferSlot* slot = &self.buffer_slots[view.buffer];
+	BufferSlot* slot = &self.buffer_slots[(sz)view.buffer];
 	return slot.ptr + view.offset;
 }
 
@@ -936,7 +936,7 @@ macro void? GltfStream.@get_positions(GltfStream* self, Mesh mesh, $Type; @callb
 
 fn void GltfStream.debug_buffer(GltfStream* self, Accessor accessor)
 {
-	BufferView bufferView = self.gltf.bufferViews[accessor.view];
+	BufferView bufferView = self.gltf.bufferViews[(sz)accessor.view];
 
 	for (uint i = 0; i < accessor.count; i += 1)
 	{
@@ -971,8 +971,8 @@ fn void GltfStream.debug_buffer(GltfStream* self, Accessor accessor)
 
 fn char* GltfStream.accessor_elem_ptr(&self, Accessor accessor, sz index) @inline
 {
-	BufferView bufferView = self.gltf.bufferViews[accessor.view];
-	sz index_offset       = bufferView.byteStride > 0 ? bufferView.byteStride : accessor.stride();
+	BufferView bufferView = self.gltf.bufferViews[(sz)accessor.view];
+	sz index_offset       = bufferView.byteStride > 0 ? (sz)bufferView.byteStride : (sz)accessor.stride();
 	sz start_offset       = accessor.offset + bufferView.offset;
 	BufferSlot* slot      = &self.buffer_slots[bufferView.buffer];
 	return slot.ptr + start_offset + (index * index_offset);

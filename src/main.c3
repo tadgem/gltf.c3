@@ -612,7 +612,7 @@ fn void Node.from_json(&self, Object* json, Gltf* content, Allocator allocator)
 		{
 			attributes.map.@each(; String key, Object* value)
 			{
-				self.attributes.set(key, (uint)@num(value));
+				self.attributes.set(key, (sz)@num(value));
 			};
 		}
 	};
@@ -928,12 +928,20 @@ fn void Accessor.from_json(&self, Object* json)
 
 		if (try max)
 		{
-			foreach (i, value : max.array) self.max[i] = (float)@num(value);
+			foreach (i, value : max.array)
+			{
+				if (i >= 4) break;
+				self.max[i] = (float)@num(value);
+			}
 		}
 
 		if (try min)
 		{
-			foreach (i, value : min.array) self.min[i] = (float)@num(value);
+			foreach (i, value : min.array)
+			{
+				if (i >= 4) break;
+				self.min[i] = (float)@num(value);
+			}
 		}
 	}
 }
@@ -1624,10 +1632,10 @@ fn ParseResult? parse_metadata(InStream stream, Allocator allocator = mem) @priv
 		}
 
 		stream.seek(20, SeekOrigin.FROM_START)!;
-		char[] json_buf = alloc::new_array(tmem, char, json_chunk_length);
+		char[] json_buf = alloc::new_array(tmem, char, (sz)json_chunk_length);
 		stream.read(json_buf)!;
 		gltfJson = json::parse(tmem, (String)json_buf);
-		stream.seek((sz)20 + json_chunk_length, SeekOrigin.FROM_START)!;
+		stream.seek((long)20 + (long)json_chunk_length, SeekOrigin.FROM_START)!;
 
 		// Record GLB binary chunk layout for deferred loading.
 		//
@@ -1657,8 +1665,8 @@ fn ParseResult? parse_metadata(InStream stream, Allocator allocator = mem) @priv
 				return UNSUPPORTED_GLTF_VERSION~;
 			}
 
-			result.glb_binary_offset = (sz)gltf_size - binary_chunk_length;
-			result.glb_binary_length = binary_chunk_length;
+			result.glb_binary_offset = (sz)gltf_size - (sz)binary_chunk_length;
+			result.glb_binary_length = (sz)binary_chunk_length;
 		}
 	}
 	else
@@ -1947,9 +1955,9 @@ fn ParseResult? parse_metadata(InStream stream, Allocator allocator = mem) @priv
 
 			foreach (channel_index, channel : data.channels)
 			{
-				AnimationSampler sampler = data.samplers[channel.sampler];
-				Accessor time_accessor = content.accessors[sampler.input];
-				Accessor value_accessor = content.accessors[sampler.output];
+				AnimationSampler sampler = data.samplers[(sz)channel.sampler];
+				Accessor time_accessor = content.accessors[(sz)sampler.input];
+				Accessor value_accessor = content.accessors[(sz)sampler.output];
 
 				if (time_accessor.max[0] != 0)
 				{
@@ -1979,13 +1987,13 @@ fn ParseResult? parse_metadata(InStream stream, Allocator allocator = mem) @priv
 
 	foreach (uint i, node : content.nodes)
 	{
-		Node* parent_node = content.nodes.get_ref(i);
+		Node* parent_node = content.nodes.get_ref((sz)i);
 
 		if (node.children.len() > 0)
 		{
 			foreach (child : node.children)
 			{
-				Node* child_node = content.nodes.get_ref(child);
+				Node* child_node = content.nodes.get_ref((sz)child);
 				child_node.parent = parent_node;
 			}
 		}
